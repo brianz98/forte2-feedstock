@@ -7,10 +7,7 @@ package:
 
 source:
   url: https://github.com/evangelistalab/forte2/archive/v{{ version }}-alpha.tar.gz
-  sha256: 4b82994c10a339dd76fc203df2315cf342b957f2db92c22cdd4794986baac483
-  patches:
-    # Python 3.14: System read __annotations__ from the instance. Drop once fixed upstream.
-    - 0001-read-annotations-from-the-class.patch
+  sha256: cc88e43b4099bd8553fd8bf4c24e5c4cf3e8f2ac244ad834bcd6b7aeb0bc7cca
 
 build:
   skip: true  # [win]
