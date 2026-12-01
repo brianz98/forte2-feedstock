@@ -1,0 +1,26 @@
+Read field annotations from the class, not the instance
+
+Python 3.14 evaluates annotations lazily (PEP 649/749), and instances no
+longer expose __annotations__, so System(...) raised AttributeError.
+type(self).__annotations__ works on Python 3.12 through 3.14.
+
+--- a/forte2/system/system.py
++++ b/forte2/system/system.py
+@@ -160,7 +160,7 @@
+         self._common_init()
+ 
+     def _sanity_check(self):
+-        _valid_units = get_args(self.__annotations__["unit"])
++        _valid_units = get_args(type(self).__annotations__["unit"])
+         if self.unit not in _valid_units:
+             raise ValueError(
+                 f"System.unit must be one of {_valid_units}, but got {self.unit}"
+@@ -179,7 +179,7 @@
+             raise ValueError(
+                 f"x2c must be an X2CParams instance or None, but got {type(self.x2c)}."
+             )
+-        _valid_backends = get_args(self.__annotations__["integral_backend"])
++        _valid_backends = get_args(type(self).__annotations__["integral_backend"])
+         if self.integral_backend not in _valid_backends:
+             raise ValueError(
+                 f"Invalid integral_backend: {self.integral_backend}. Must be one of {_valid_backends}."
