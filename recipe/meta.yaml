@@ -1,5 +1,5 @@
 {% set name = "forte2" %}
-{% set version = "2026.11.2" %}
+{% set version = "2026.12.1" %}
 
 package:
   name: {{ name|lower }}
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/evangelistalab/forte2/archive/v{{ version }}-alpha.tar.gz
-  sha256: d86dba60767dbe7933aea62e10d2db46cd6af5b34ccbc8148f73cea8059306e8
+  sha256: cc88e43b4099bd8553fd8bf4c24e5c4cf3e8f2ac244ad834bcd6b7aeb0bc7cca
 
 build:
   skip: true  # [win]
@@ -20,6 +20,7 @@ requirements:
     - cross-python_{{ target_platform }}     # [build_platform != target_platform]
     - nanobind >=1.3.2                       # [build_platform != target_platform]
     - {{ stdlib("c") }}
+    - {{ compiler('c') }}
     - {{ compiler('cxx') }}
     - cmake =3.26
     - make
@@ -30,31 +31,39 @@ requirements:
     - nanobind >=1.3.2
     - cmake =3.26
     - scikit-build-core >=0.10
-    - libblas * *openblas
-    - liblapack * *openblas
-    - openblas
+    # Bare names, so the global pinning builds against the netlib variant. That links the
+    # generic libblas/libcblas/liblapack, so the implementation can be switched at install time.
+    - libblas
+    - libcblas
+    - liblapack
     - eigen =3.4.0
-    - libboost-python-devel
-    - libint
+    # Since libint 2.14 the headers and CMake config are in the -devel outputs; its
+    # run_export pins the matching libint build.
+    - libint-cxx-devel * full_*
   run:
     - python
-    - numpy
+    - numpy >=2
     - scipy
     - regex
     - basis_set_exchange
-    - libint
-    - libblas * *openblas
-    - liblapack * *openblas
-    - openblas
-    - libopenblas
     - pytest
     - scikit-build-core >=0.10
 
 test:
+  files:
+    - test_blas_linkage.py
+  source_files:
+    - pyproject.toml
+    - tests
   imports:
     - forte2
   commands:
     - pip check
+    - python test_blas_linkage.py
+    # run_test.py, which conda-build runs on its own, checks H2 CI energies.
+    # A fast part of the upstream suite (about 15 s on Apple M-series). Skipped on
+    # cross-compiled builds (ppc64le), where tests run under emulation and are much slower.
+    - python -m pytest -m "not slow" tests/integrals tests/gradients tests/jkbuilder tests/determinant tests/sparse tests/system  # [build_platform == target_platform]
   requires:
     - pip
 

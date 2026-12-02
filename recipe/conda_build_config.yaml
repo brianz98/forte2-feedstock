@@ -1,0 +1,11 @@
+# Build with clang on Linux. With libint 2.14 (full), GCC needs more than 11 GB to compile
+# forte2/api/ints_api.cc, more than the CI runners have, whatever the flags or C++ standard.
+# clang compiles the same file in about 1.2 GB.
+c_compiler:            # [linux]
+  - clang              # [linux]
+cxx_compiler:          # [linux]
+  - clangxx            # [linux]
+c_compiler_version:    # [linux]
+  - 22                 # [linux]
+cxx_compiler_version:  # [linux]
+  - 22                 # [linux]
