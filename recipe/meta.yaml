@@ -1,5 +1,5 @@
 {% set name = "forte2" %}
-{% set version = "2026.12.1" %}
+{% set version = "2026.12.3" %}
 
 package:
   name: {{ name|lower }}
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/evangelistalab/forte2/archive/v{{ version }}-alpha.tar.gz
-  sha256: cc88e43b4099bd8553fd8bf4c24e5c4cf3e8f2ac244ad834bcd6b7aeb0bc7cca
+  sha256: 1d3aeb03cdc79b9ecdd47009ca7cb43b84396c9d36fe9bfb2dff4501ed17ec38
 
 build:
   skip: true  # [win]
